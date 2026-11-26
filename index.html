@@ -1,434 +1,402 @@
 
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>比價小幫手｜商品輸入</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>比價小幫手</title>
+
   <style>
-    :root {
-      --bg:#f4f6fb;
-      --surface:#fff;
-      --text:#202536;
-      --muted:#70778b;
-      --line:#e5e8f0;
-      --primary:#5267e8;
-      --primary-dark:#4053cd;
-      --green:#16845b;
-      --green-bg:#e8f7f0;
-      --danger:#c54848;
-      --shadow:0 12px 34px rgba(36,48,91,.08);
+    * {
+      box-sizing: border-box;
     }
 
-    * { box-sizing:border-box; }
-
     body {
-      margin:0;
-      font-family:Inter,"Noto Sans TC",system-ui,-apple-system,
-        BlinkMacSystemFont,"Segoe UI",sans-serif;
-      background:var(--bg);
-      color:var(--text);
+      margin: 0;
+      padding: 30px 16px;
+      font-family: "Noto Sans TC", Arial, sans-serif;
+      background: #f4f5fb;
+      color: #24283a;
     }
 
     .app {
-      max-width:1040px;
-      margin:0 auto;
-      padding:36px 20px 60px;
+      max-width: 1100px;
+      margin: auto;
     }
 
     header {
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:16px;
-      margin-bottom:28px;
-    }
-
-    .brand {
-      display:flex;
-      align-items:center;
-      gap:12px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 25px;
     }
 
     .logo {
-      width:46px;
-      height:46px;
-      border-radius:14px;
-      display:grid;
-      place-items:center;
-      background:var(--primary);
-      color:#fff;
-      font-size:23px;
-      box-shadow:0 8px 18px #5267e844;
+      width: 55px;
+      height: 55px;
+      border-radius: 16px;
+      background: #5267e8;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
     }
 
     h1 {
-      font-size:clamp(22px,3vw,30px);
-      margin:0;
-      letter-spacing:-.5px;
-    }
-
-    .subtitle {
-      color:var(--muted);
-      margin:5px 0 0;
-      font-size:14px;
-    }
-
-    .status {
-      font-size:13px;
-      color:var(--green);
-      background:var(--green-bg);
-      padding:8px 12px;
-      border-radius:999px;
-      white-space:nowrap;
-    }
-
-    .layout {
-      display:grid;
-      grid-template-columns:minmax(0,1.5fr) minmax(280px,.9fr);
-      gap:22px;
-      align-items:start;
-    }
-
-    .panel {
-      background:var(--surface);
-      border:1px solid var(--line);
-      border-radius:20px;
-      padding:24px;
-      box-shadow:var(--shadow);
-    }
-
-    .panel-head {
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-      margin-bottom:20px;
+      margin: 0;
+      font-size: 28px;
     }
 
     h2 {
-      font-size:18px;
-      margin:0;
+      margin: 0;
+      font-size: 21px;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: #777d90;
+    }
+
+    .status {
+      display: inline-block;
+      margin-bottom: 20px;
+      padding: 9px 14px;
+      border-radius: 20px;
+      background: #e8f7ef;
+      color: #18845c;
+      font-size: 14px;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid #e5e7ef;
+      border-radius: 22px;
+      padding: 25px;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 25px rgba(30, 40, 80, 0.05);
     }
 
     .hint {
-      color:var(--muted);
-      font-size:13px;
-      margin:7px 0 0;
-      line-height:1.5;
+      color: #81869a;
+      font-size: 14px;
+      margin: 8px 0 22px;
     }
 
     label {
-      display:block;
-      font-size:13px;
-      font-weight:650;
-      color:#4b5266;
-      margin-bottom:8px;
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 14px;
     }
 
     input {
-      width:100%;
-      border:1px solid #dfe3ed;
-      border-radius:11px;
-      padding:12px 13px;
-      background:#fff;
-      color:var(--text);
-      font:inherit;
-      outline:none;
-      transition:.18s;
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #dfe2eb;
+      border-radius: 12px;
+      font-size: 16px;
+      outline: none;
+      background: white;
     }
 
     input:focus {
-      border-color:var(--primary);
-      box-shadow:0 0 0 3px #5267e81a;
+      border-color: #5267e8;
+      box-shadow: 0 0 0 3px #5267e820;
     }
 
     .product-field {
-      margin-bottom:24px;
+      margin-bottom: 28px;
     }
 
     .platform-list {
-      display:grid;
-      gap:14px;
+      display: grid;
+      gap: 15px;
     }
 
     .platform-card {
-      border:1px solid var(--line);
-      border-radius:15px;
-      padding:17px;
-      background:#fff;
+      border: 1px solid #e4e6ed;
+      border-radius: 17px;
+      padding: 18px;
+      background: white;
     }
 
     .platform-top {
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-      margin-bottom:15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
     }
 
     .platform-title {
-      display:flex;
-      align-items:center;
-      gap:10px;
-      min-width:0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
     }
 
     .platform-number {
-      display:grid;
-      place-items:center;
-      width:32px;
-      height:32px;
-      flex:0 0 32px;
-      border-radius:10px;
-      background:#eef0ff;
-      color:var(--primary);
-      font-weight:750;
-      font-size:13px;
+      width: 35px;
+      height: 35px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #eef0ff;
+      color: #5267e8;
+      border-radius: 10px;
+      font-weight: bold;
     }
 
     .platform-name {
-      border:0;
-      border-bottom:1px solid transparent;
-      border-radius:0;
-      padding:5px 2px;
-      font-weight:700;
-      max-width:190px;
+      max-width: 230px;
+      border: none;
+      font-weight: bold;
+      padding: 8px;
     }
 
     .platform-name:focus {
-      border-bottom-color:var(--primary);
-      box-shadow:none;
+      border: 1px solid #5267e8;
     }
 
     .remove-btn {
-      border:0;
-      background:transparent;
-      color:#a1a6b5;
-      cursor:pointer;
-      padding:7px;
-      border-radius:8px;
-      font-size:13px;
+      border: none;
+      background: transparent;
+      color: #a0a5b3;
+      cursor: pointer;
+      font-size: 14px;
     }
 
     .remove-btn:hover {
-      background:#fff0f0;
-      color:var(--danger);
+      color: #d04444;
     }
 
     .fields {
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:13px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
     }
 
-    .input-wrap {
-      position:relative;
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px dashed #e2e4ec;
+      margin-top: 18px;
+      padding-top: 15px;
+      color: #777d90;
     }
 
-    .currency {
-      position:absolute;
-      left:12px;
-      top:12px;
-      color:#8a90a2;
-      font-size:13px;
+    .total-row strong {
+      color: #24283a;
+      font-size: 20px;
     }
 
-    .money-input {
-      padding-left:42px;
-    }
-
-    .card-total {
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      border-top:1px dashed var(--line);
-      margin-top:15px;
-      padding-top:13px;
-      color:var(--muted);
-      font-size:13px;
-    }
-
-    .card-total strong {
-      color:var(--text);
-      font-size:17px;
-      font-variant-numeric:tabular-nums;
+    button {
+      font-family: inherit;
     }
 
     .add-btn {
-      width:100%;
-      border:1px dashed #b8c0f8;
-      color:var(--primary);
-      background:#f8f9ff;
-      border-radius:13px;
-      padding:13px;
-      font:inherit;
-      font-weight:700;
-      cursor:pointer;
-      margin-top:15px;
-      transition:.18s;
+      width: 100%;
+      margin-top: 17px;
+      padding: 15px;
+      border: 1px dashed #b8c0f8;
+      border-radius: 14px;
+      background: #f8f9ff;
+      color: #5267e8;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
     }
 
     .add-btn:hover {
-      background:#eef0ff;
-      border-color:var(--primary);
-    }
-
-    .summary {
-      position:sticky;
-      top:20px;
+      background: #eef0ff;
     }
 
     .summary-box {
-      border-radius:15px;
-      padding:18px;
-      background:linear-gradient(135deg,#5267e8,#7b68e8);
-      color:#fff;
-      margin-bottom:17px;
+      background: linear-gradient(135deg, #5267e8, #7968e8);
+      color: white;
+      padding: 22px;
+      border-radius: 17px;
+      margin-bottom: 18px;
     }
 
     .summary-label {
-      opacity:.8;
-      font-size:13px;
+      font-size: 14px;
+      opacity: 0.85;
     }
 
     .best-price {
-      font-size:32px;
-      font-weight:800;
-      letter-spacing:-.8px;
-      margin:7px 0 3px;
-      font-variant-numeric:tabular-nums;
+      font-size: 32px;
+      font-weight: bold;
+      margin: 10px 0;
+      word-break: break-word;
     }
 
     .best-platform {
-      font-size:13px;
-      opacity:.9;
+      font-size: 14px;
+      opacity: 0.9;
     }
 
     .summary-row {
-      display:flex;
-      justify-content:space-between;
-      gap:12px;
-      padding:12px 0;
-      border-bottom:1px solid var(--line);
-      font-size:14px;
-    }
-
-    .summary-row:last-of-type {
-      border-bottom:0;
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 13px 0;
+      border-bottom: 1px solid #e5e7ef;
+      font-size: 15px;
     }
 
     .summary-row span {
-      color:var(--muted);
+      color: #777d90;
     }
 
     .summary-row strong {
-      font-variant-numeric:tabular-nums;
+      text-align: right;
+      word-break: break-word;
     }
 
     .actions {
-      display:grid;
-      gap:10px;
-      margin-top:19px;
+      display: grid;
+      gap: 12px;
+      margin-top: 20px;
     }
 
     .btn {
-      border:0;
-      border-radius:11px;
-      padding:13px 16px;
-      font:inherit;
-      font-weight:700;
-      cursor:pointer;
-      transition:.18s;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
     }
 
     .btn-primary {
-      background:var(--primary);
-      color:#fff;
+      background: #5267e8;
+      color: white;
     }
 
     .btn-primary:hover {
-      background:var(--primary-dark);
+      background: #4053cd;
     }
 
     .btn-secondary {
-      background:#f0f2f8;
-      color:#4e5569;
+      background: #f0f2f8;
+      color: #4c5368;
     }
 
     .btn-secondary:hover {
-      background:#e7eaf3;
-    }
-
-    .saved-note {
-      color:var(--muted);
-      font-size:12px;
-      line-height:1.5;
-      margin-top:13px;
-      text-align:center;
+      background: #e5e8f1;
     }
 
     .empty {
-      text-align:center;
-      color:var(--muted);
-      padding:20px 8px;
-      border:1px dashed var(--line);
-      border-radius:13px;
-      font-size:14px;
+      padding: 25px 15px;
+      text-align: center;
+      color: #858a9c;
+      border: 1px dashed #dfe2eb;
+      border-radius: 14px;
+      line-height: 1.7;
+    }
+
+    .history-highlight {
+      background: #f5f6ff;
+      border: 1px solid #e3e6ff;
+      border-radius: 15px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .history-price {
+      font-size: 28px;
+      font-weight: bold;
+      color: #5267e8;
+      margin: 10px 0;
+    }
+
+    .history-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 420px;
+    }
+
+    .history-table th,
+    .history-table td {
+      padding: 13px 10px;
+      border-bottom: 1px solid #e8eaf1;
+      text-align: left;
+    }
+
+    .history-table th {
+      color: #777d90;
+      font-weight: 600;
+      background: #fafbff;
+    }
+
+    .history-table td:last-child {
+      text-align: right;
+      font-weight: bold;
+    }
+
+    .history-table tr.lowest {
+      background: #f0f8f3;
+    }
+
+    .history-table tr.lowest td:last-child {
+      color: #16845b;
+    }
+
+    .saved-note {
+      font-size: 12px;
+      color: #858a9c;
+      line-height: 1.6;
+      text-align: center;
+      margin-top: 15px;
     }
 
     .toast {
-      position:fixed;
-      left:50%;
-      bottom:24px;
-      transform:translate(-50%,20px);
-      opacity:0;
-      pointer-events:none;
-      background:#22283a;
-      color:#fff;
-      padding:12px 18px;
-      border-radius:12px;
-      box-shadow:var(--shadow);
-      font-size:14px;
-      transition:.25s;
-      z-index:10;
+      position: fixed;
+      bottom: 25px;
+      left: 50%;
+      transform: translate(-50%, 20px);
+      opacity: 0;
+      pointer-events: none;
+      background: #252a3b;
+      color: white;
+      padding: 13px 20px;
+      border-radius: 12px;
+      transition: 0.25s;
+      z-index: 10;
+      text-align: center;
     }
 
     .toast.show {
-      opacity:1;
-      transform:translate(-50%,0);
+      opacity: 1;
+      transform: translate(-50%, 0);
     }
 
-    @media (max-width:760px) {
-      .layout {
-        grid-template-columns:1fr;
-      }
-
-      .summary {
-        position:static;
-      }
-
-      header {
-        align-items:flex-start;
-        flex-direction:column;
+    @media (max-width: 760px) {
+      .fields {
+        grid-template-columns: 1fr;
       }
 
       .panel {
-        padding:18px;
-      }
-    }
-
-    @media (max-width:420px) {
-      .fields {
-        grid-template-columns:1fr;
+        padding: 18px;
       }
 
-      .app {
-        padding:22px 12px 40px;
+      h1 {
+        font-size: 23px;
       }
 
       .best-price {
-        font-size:28px;
+        font-size: 27px;
       }
     }
   </style>
@@ -436,122 +404,154 @@
 
 <body>
   <main class="app">
+
     <header>
-      <div class="brand">
-        <div class="logo" aria-hidden="true">⇄</div>
-        <div>
-          <h1>比價小幫手</h1>
-          <p class="subtitle">新增商品與平台價格，快速比較哪裡買最划算</p>
-        </div>
+      <div class="logo">⇄</div>
+      <div>
+        <h1>比價小幫手</h1>
+        <p class="subtitle">
+          新增商品與平台價格，快速比較哪裡買最划算
+        </p>
       </div>
-      <div class="status">● 本機儲存已啟用</div>
     </header>
 
-    <div class="layout">
-      <section class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>商品資料</h2>
-            <p class="hint">先輸入商品名稱，再新增各平台的價格資訊。</p>
-          </div>
+    <div class="status">● 本機儲存已啟用</div>
+
+    <!-- 商品輸入與平台價格 -->
+    <section class="panel">
+      <h2>商品資料</h2>
+      <p class="hint">
+        先輸入商品名稱，再新增各平台的價格資訊。
+      </p>
+
+      <div class="product-field">
+        <label for="productName">商品名稱</label>
+        <input
+          id="productName"
+          type="text"
+          placeholder="例如：無線滑鼠、咖啡豆……"
+        >
+      </div>
+
+      <h2>平台價格</h2>
+      <p class="hint">
+        每個平台各自一張卡片，費用會自動加總。
+      </p>
+
+      <div id="platformList" class="platform-list"></div>
+
+      <button class="add-btn" id="addPlatform" type="button">
+        ＋ 新增平台區塊
+      </button>
+    </section>
+
+    <!-- 比價摘要 -->
+    <section class="panel">
+      <h2>比價摘要</h2>
+      <p class="hint">依商品價格＋平台費用計算</p>
+
+      <div class="summary-box">
+        <div class="summary-label">目前最低總價</div>
+        <div class="best-price" id="bestPrice">NT$ 0</div>
+        <div class="best-platform" id="bestPlatform">
+          尚未輸入平台價格
         </div>
+      </div>
 
-        <div class="product-field">
-          <label for="productName">商品名稱</label>
-          <input
-            id="productName"
-            type="text"
-            placeholder="例如：無線滑鼠、咖啡豆……"
-            autocomplete="off"
-          />
-        </div>
+      <div class="summary-row">
+        <span>已新增平台</span>
+        <strong id="platformCount">0 個</strong>
+      </div>
 
-        <div class="panel-head">
-          <div>
-            <h2>平台價格</h2>
-            <p class="hint">每個平台各自一張卡片，費用會自動加總。</p>
-          </div>
-        </div>
+      <div class="summary-row">
+        <span>最高總價</span>
+        <strong id="highestPrice">—</strong>
+      </div>
 
-        <div id="platformList" class="platform-list"></div>
+      <div class="summary-row">
+        <span>最高與最低價差</span>
+        <strong id="priceDifference">—</strong>
+      </div>
 
-        <button class="add-btn" id="addPlatform" type="button">
-          ＋ 新增平台區塊
+      <div class="actions">
+        <button class="btn btn-primary" id="saveButton" type="button">
+          儲存商品資料
         </button>
-      </section>
 
-      <aside class="panel summary">
-        <div class="panel-head">
-          <div>
-            <h2>比價摘要</h2>
-            <p class="hint">依商品價格＋平台費用計算</p>
-          </div>
+        <button class="btn btn-secondary" id="clearButton" type="button">
+          清空目前輸入
+        </button>
+      </div>
+
+      <p class="saved-note">
+        資料會保存在目前瀏覽器的 localStorage。
+        此為前端示範，尚未連接共用資料庫。
+      </p>
+    </section>
+
+    <!-- 歷史低價 -->
+    <section class="panel">
+      <h2>歷史低價</h2>
+      <p class="hint">
+        查看此商品過去紀錄中的最低總價、時間與平台。
+      </p>
+
+      <div id="historicalLow">
+        <div class="empty">
+          請輸入商品名稱，查看歷史低價。
         </div>
+      </div>
+    </section>
 
-        <div class="summary-box">
-          <div class="summary-label">目前最低總價</div>
-          <div class="best-price" id="bestPrice">NT$ 0</div>
-          <div class="best-platform" id="bestPlatform">
-            尚未輸入平台價格
-          </div>
-        </div>
-
-        <div class="summary-row">
-          <span>已新增平台</span>
-          <strong id="platformCount">0 個</strong>
-        </div>
-
-        <div class="summary-row">
-          <span>最高總價</span>
-          <strong id="highestPrice">—</strong>
-        </div>
-
-        <div class="summary-row">
-          <span>最高與最低價差</span>
-          <strong id="priceDifference">—</strong>
-        </div>
-
-        <div class="actions">
-          <button class="btn btn-primary" id="saveButton" type="button">
-            儲存商品資料
-          </button>
-          <button class="btn btn-secondary" id="clearButton" type="button">
-            清空目前輸入
-          </button>
-        </div>
-
-        <p class="saved-note">
-          資料會保存在目前瀏覽器的 localStorage。
-          此為前端示範，尚未連接共用資料庫。
-        </p>
-      </aside>
-    </div>
   </main>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'priceCompareProducts_v1';
+    const STORAGE_KEY = 'priceCompareProducts_v2';
 
-    const productNameInput = document.getElementById('productName');
-    const platformList = document.getElementById('platformList');
+    const productNameInput =
+      document.getElementById('productName');
+
+    const platformList =
+      document.getElementById('platformList');
 
     let platforms = [];
     let nextId = 1;
     let toastTimer;
 
-    const money = value =>
-      'NT$ ' + Number(value || 0).toLocaleString('zh-TW', {
-        maximumFractionDigits: 2
-      });
+    // 金額格式
+    function money(value) {
+      return 'NT$ ' + Number(value || 0).toLocaleString(
+        'zh-TW',
+        { maximumFractionDigits: 2 }
+      );
+    }
 
-    const parseMoney = value => {
+    // 確保輸入為有效數字
+    function parseMoney(value) {
       const number = Number(value);
-      return Number.isFinite(number) && number >= 0 ? number : 0;
-    };
 
+      return Number.isFinite(number) && number >= 0
+        ? number
+        : 0;
+    }
+
+    // 防止平台名稱中的 HTML 被當成程式執行
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[char]));
+    }
+
+    // 顯示提示訊息
     function showToast(message) {
       const toast = document.getElementById('toast');
+
       toast.textContent = message;
       toast.classList.add('show');
 
@@ -559,58 +559,73 @@
 
       toastTimer = setTimeout(() => {
         toast.classList.remove('show');
-      }, 2300);
+      }, 2500);
     }
 
+    // 讀取儲存資料
+    function getSavedRecords() {
+      try {
+        return JSON.parse(
+          localStorage.getItem(STORAGE_KEY) || '[]'
+        );
+      } catch (error) {
+        return [];
+      }
+    }
+
+    // 新增平台
     function createPlatform(name = '') {
-      const platform = {
+      platforms.push({
         id: nextId++,
         name,
         price: '',
         fee: ''
-      };
+      });
 
-      platforms.push(platform);
       renderPlatforms();
       updateSummary();
     }
 
+    // 顯示平台卡片
     function renderPlatforms() {
       platformList.innerHTML = '';
 
       if (platforms.length === 0) {
-        platformList.innerHTML =
-          '<div class="empty">目前還沒有平台，按下「新增平台區塊」開始輸入。</div>';
+        platformList.innerHTML = `
+          <div class="empty">
+            目前還沒有平台，請新增平台區塊。
+          </div>
+        `;
         return;
       }
 
       platforms.forEach((platform, index) => {
         const card = document.createElement('article');
+
         card.className = 'platform-card';
 
         card.innerHTML = `
           <div class="platform-top">
             <div class="platform-title">
               <span class="platform-number">
-                ${String.fromCharCode(65 + (index % 26))}
+                ${String.fromCharCode(65 + index % 26)}
               </span>
 
               <input
                 class="platform-name"
-                aria-label="平台名稱"
                 type="text"
-                placeholder="平台名稱，例如 A 平台"
+                aria-label="平台名稱"
+                placeholder="例如：A 平台"
                 value="${escapeHTML(platform.name)}"
                 data-field="name"
                 data-id="${platform.id}"
-              />
+              >
             </div>
 
             <button
               class="remove-btn"
               type="button"
               data-remove="${platform.id}"
-              aria-label="刪除此平台"
             >
               刪除 ×
             </button>
@@ -618,46 +633,47 @@
 
           <div class="fields">
             <div>
-              <label for="price-${platform.id}">商品價格</label>
-              <div class="input-wrap">
-                <span class="currency">NT$</span>
-                <input
-                  class="money-input"
-                  id="price-${platform.id}"
-                  type="number"
-                  min="0"
-                  step="any"
-                  placeholder="0"
-                  value="${escapeHTML(platform.price)}"
-                  data-field="price"
-                  data-id="${platform.id}"
-                />
-              </div>
+              <label for="price-${platform.id}">
+                商品價格
+              </label>
+
+              <input
+                id="price-${platform.id}"
+                type="number"
+                min="0"
+                step="any"
+                placeholder="NT$ 0"
+                value="${escapeHTML(platform.price)}"
+                data-field="price"
+                data-id="${platform.id}"
+              >
             </div>
 
             <div>
-              <label for="fee-${platform.id}">平台費用</label>
-              <div class="input-wrap">
-                <span class="currency">NT$</span>
-                <input
-                  class="money-input"
-                  id="fee-${platform.id}"
-                  type="number"
-                  min="0"
-                  step="any"
-                  placeholder="0"
-                  value="${escapeHTML(platform.fee)}"
-                  data-field="fee"
-                  data-id="${platform.id}"
-                />
-              </div>
+              <label for="fee-${platform.id}">
+                平台費用
+              </label>
+
+              <input
+                id="fee-${platform.id}"
+                type="number"
+                min="0"
+                step="any"
+                placeholder="NT$ 0"
+                value="${escapeHTML(platform.fee)}"
+                data-field="fee"
+                data-id="${platform.id}"
+              >
             </div>
           </div>
 
-          <div class="card-total">
+          <div class="total-row">
             <span>平台總價</span>
             <strong id="total-${platform.id}">
-              ${money(parseMoney(platform.price) + parseMoney(platform.fee))}
+              ${money(
+                parseMoney(platform.price) +
+                parseMoney(platform.fee)
+              )}
             </strong>
           </div>
         `;
@@ -666,45 +682,49 @@
       });
     }
 
-    function escapeHTML(value) {
-      return String(value ?? '').replace(/[&<>"']/g, char => ({
-        '&':'&amp;',
-        '<':'&lt;',
-        '>':'&gt;',
-        '"':'&quot;',
-        "'":'&#39;'
-      }[char]));
-    }
-
+    // 更新即時比價摘要
     function updateSummary() {
-      const valid = platforms
+      const validPlatforms = platforms
         .filter(p => p.price !== '' || p.fee !== '')
         .map(p => ({
           ...p,
-          total: parseMoney(p.price) + parseMoney(p.fee)
+          total:
+            parseMoney(p.price) +
+            parseMoney(p.fee)
         }));
 
       document.getElementById('platformCount').textContent =
         platforms.length + ' 個';
 
-      valid.forEach(p => {
-        const totalEl = document.getElementById(`total-${p.id}`);
+      validPlatforms.forEach(platform => {
+        const totalElement =
+          document.getElementById(`total-${platform.id}`);
 
-        if (totalEl) {
-          totalEl.textContent = money(p.total);
+        if (totalElement) {
+          totalElement.textContent = money(platform.total);
         }
       });
 
-      if (!valid.length) {
-        document.getElementById('bestPrice').textContent = 'NT$ 0';
+      if (validPlatforms.length === 0) {
+        document.getElementById('bestPrice').textContent =
+          'NT$ 0';
+
         document.getElementById('bestPlatform').textContent =
           '尚未輸入平台價格';
-        document.getElementById('highestPrice').textContent = '—';
-        document.getElementById('priceDifference').textContent = '—';
+
+        document.getElementById('highestPrice').textContent =
+          '—';
+
+        document.getElementById('priceDifference').textContent =
+          '—';
+
         return;
       }
 
-      const sorted = [...valid].sort((a, b) => a.total - b.total);
+      const sorted = [...validPlatforms].sort(
+        (a, b) => a.total - b.total
+      );
+
       const lowest = sorted[0];
       const highest = sorted[sorted.length - 1];
 
@@ -712,7 +732,8 @@
         money(lowest.total);
 
       document.getElementById('bestPlatform').textContent =
-        (lowest.name.trim() || '未命名平台') + ' · 目前最低總價';
+        (lowest.name.trim() || '未命名平台') +
+        ' · 目前最低總價';
 
       document.getElementById('highestPrice').textContent =
         money(highest.total);
@@ -721,20 +742,154 @@
         money(highest.total - lowest.total);
     }
 
+    // 格式化日期
+    function formatDate(time) {
+      return new Date(time).toLocaleString('zh-TW', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    // 顯示歷史低價
+    function renderHistoricalLow() {
+      const productName =
+        productNameInput.value.trim();
+
+      const historyBox =
+        document.getElementById('historicalLow');
+
+      if (!productName) {
+        historyBox.innerHTML = `
+          <div class="empty">
+            請先輸入商品名稱。
+          </div>
+        `;
+        return;
+      }
+
+      const saved = getSavedRecords();
+
+      // 找出同一商品的所有紀錄
+      const records = saved.filter(record =>
+        record.productName.toLowerCase() ===
+        productName.toLowerCase()
+      );
+
+      // 將每次儲存的各平台價格整理成歷史資料
+      const prices = records.flatMap(record =>
+        record.platforms.map(platform => ({
+          time: record.updatedAt,
+          platform: platform.name,
+          price: platform.total
+        }))
+      );
+
+      if (prices.length === 0) {
+        historyBox.innerHTML = `
+          <div class="empty">
+            尚無此商品的歷史價格紀錄。<br>
+            儲存商品資料後，就會開始累積歷史低價。
+          </div>
+        `;
+        return;
+      }
+
+      // 找出歷史最低價
+      const lowestPrice = Math.min(
+        ...prices.map(item => item.price)
+      );
+
+      const lowestRecords = prices.filter(
+        item => item.price === lowestPrice
+      );
+
+      // 最低價若出現多次，顯示最新一次
+      lowestRecords.sort(
+        (a, b) => new Date(b.time) - new Date(a.time)
+      );
+
+      const lowest = lowestRecords[0];
+
+      // 依時間由新到舊排列
+      prices.sort(
+        (a, b) => new Date(b.time) - new Date(a.time)
+      );
+
+      historyBox.innerHTML = `
+        <div class="history-highlight">
+          <div class="summary-label">
+            歷史最低總價
+          </div>
+
+          <div class="history-price">
+            ${money(lowest.price)}
+          </div>
+
+          <div class="summary-row">
+            <span>紀錄時間</span>
+            <strong>${formatDate(lowest.time)}</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>最低價平台</span>
+            <strong>${escapeHTML(lowest.platform)}</strong>
+          </div>
+        </div>
+
+        <h3 style="margin:0 0 13px;font-size:16px;">
+          歷史價格紀錄
+        </h3>
+
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>時間</th>
+                <th>平台</th>
+                <th>總價</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              ${prices.map(item => `
+                <tr class="${
+                  item.price === lowestPrice
+                    ? 'lowest'
+                    : ''
+                }">
+                  <td>${formatDate(item.time)}</td>
+                  <td>${escapeHTML(item.platform)}</td>
+                  <td>${money(item.price)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // 平台輸入內容改變時
     platformList.addEventListener('input', event => {
       const field = event.target.dataset.field;
       const id = Number(event.target.dataset.id);
 
       if (!field || !id) return;
 
-      const platform = platforms.find(p => p.id === id);
+      const platform = platforms.find(
+        p => p.id === id
+      );
 
       if (!platform) return;
 
       platform[field] = event.target.value;
+
       updateSummary();
     });
 
+    // 刪除平台
     platformList.addEventListener('click', event => {
       const button = event.target.closest('[data-remove]');
 
@@ -742,64 +897,100 @@
 
       const id = Number(button.dataset.remove);
 
-      platforms = platforms.filter(p => p.id !== id);
-
-      renderPlatforms();
-      updateSummary();
-    });
-
-    document.getElementById('addPlatform').addEventListener('click', () => {
-      createPlatform('');
-    });
-
-    document.getElementById('saveButton').addEventListener('click', () => {
-      const productName = productNameInput.value.trim();
-
-      if (!productName) {
-        productNameInput.focus();
-        showToast('請先輸入商品名稱');
-        return;
-      }
-
-      const record = {
-        id: Date.now(),
-        productName,
-        platforms: platforms.map(p => ({
-          name: p.name.trim() || '未命名平台',
-          price: parseMoney(p.price),
-          fee: parseMoney(p.fee),
-          total: parseMoney(p.price) + parseMoney(p.fee)
-        })),
-        updatedAt: new Date().toISOString()
-      };
-
-      const saved = JSON.parse(
-        localStorage.getItem(STORAGE_KEY) || '[]'
+      platforms = platforms.filter(
+        p => p.id !== id
       );
 
-      saved.push(record);
-
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-
-      showToast('商品資料已儲存到此瀏覽器');
-    });
-
-    document.getElementById('clearButton').addEventListener('click', () => {
-      if (!confirm('確定要清空目前輸入的商品與平台資料嗎？')) {
-        return;
-      }
-
-      productNameInput.value = '';
-      platforms = [];
-
       renderPlatforms();
       updateSummary();
-
-      showToast('目前輸入已清空');
     });
 
-    // 初始先建立 A 平台，方便第一次使用。
+    // 新增平台按鈕
+    document.getElementById('addPlatform')
+      .addEventListener('click', () => {
+        createPlatform('');
+      });
+
+    // 商品名稱改變時，更新歷史低價
+    productNameInput.addEventListener('input', () => {
+      renderHistoricalLow();
+    });
+
+    // 儲存商品資料與歷史價格
+    document.getElementById('saveButton')
+      .addEventListener('click', () => {
+
+        const productName =
+          productNameInput.value.trim();
+
+        if (!productName) {
+          productNameInput.focus();
+          showToast('請先輸入商品名稱');
+          return;
+        }
+
+        const validPlatforms = platforms.filter(
+          p => p.price !== '' || p.fee !== ''
+        );
+
+        if (validPlatforms.length === 0) {
+          showToast('請至少輸入一個平台的價格');
+          return;
+        }
+
+        const record = {
+          id: Date.now(),
+          productName,
+          updatedAt: new Date().toISOString(),
+
+          platforms: validPlatforms.map(platform => ({
+            name: platform.name.trim() || '未命名平台',
+            price: parseMoney(platform.price),
+            fee: parseMoney(platform.fee),
+
+            total:
+              parseMoney(platform.price) +
+              parseMoney(platform.fee)
+          }))
+        };
+
+        const saved = getSavedRecords();
+
+        saved.push(record);
+
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(saved)
+        );
+
+        renderHistoricalLow();
+
+        showToast('商品資料與歷史價格已儲存');
+      });
+
+    // 清空目前輸入，不刪除歷史紀錄
+    document.getElementById('clearButton')
+      .addEventListener('click', () => {
+
+        if (!confirm('確定要清空目前輸入嗎？歷史紀錄會保留。')) {
+          return;
+        }
+
+        productNameInput.value = '';
+        platforms = [];
+
+        renderPlatforms();
+        updateSummary();
+        renderHistoricalLow();
+
+        showToast('目前輸入已清空');
+      });
+
+    // 初始建立 A 平台
     createPlatform('A 平台');
+
+    // 網頁開啟時顯示歷史低價
+    renderHistoricalLow();
   </script>
 </body>
 </html>
