@@ -1,0 +1,8 @@
+{
+  "productName": "無線耳機（模擬資料）",
+  "platforms": [
+    {"name": "Shopee", "price": 800, "currency": "TWD", "exchange_rate": 1, "shipping": 60, "fee": 0, "discount": 50},
+    {"name": "Taobao", "price": 150, "currency": "CNY", "exchange_rate": 4.5, "shipping": 100, "fee": 20, "discount": 30},
+    {"name": "momo", "price": 850, "fee": 0}
+  ]
+}

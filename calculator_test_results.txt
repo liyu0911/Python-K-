@@ -1,0 +1,64 @@
+test_amount_limit (test_calculator.CalculatorTests.test_amount_limit) ... ok
+test_bad_numeric_values (test_calculator.CalculatorTests.test_bad_numeric_values) ... ok
+test_blank_optional (test_calculator.CalculatorTests.test_blank_optional) ... ok
+test_cny (test_calculator.CalculatorTests.test_cny) ... ok
+test_empty_list (test_calculator.CalculatorTests.test_empty_list) ... ok
+test_error_index (test_calculator.CalculatorTests.test_error_index) ... ok
+test_excessive_discount (test_calculator.CalculatorTests.test_excessive_discount) ... ok
+test_legacy_format (test_calculator.CalculatorTests.test_legacy_format) ... ok
+test_missing_foreign_rate (test_calculator.CalculatorTests.test_missing_foreign_rate) ... ok
+test_missing_name (test_calculator.CalculatorTests.test_missing_name) ... ok
+test_old_total_ignored (test_calculator.CalculatorTests.test_old_total_ignored) ... ok
+test_order_and_no_mutation (test_calculator.CalculatorTests.test_order_and_no_mutation) ... ok
+test_rounding (test_calculator.CalculatorTests.test_rounding) ... ok
+test_twd (test_calculator.CalculatorTests.test_twd) ... ok
+test_usd (test_calculator.CalculatorTests.test_usd) ... ok
+test_wrong_twd_rate (test_calculator.CalculatorTests.test_wrong_twd_rate) ... ok
+test_zero (test_calculator.CalculatorTests.test_zero) ... ok
+test_zero_rate (test_calculator.CalculatorTests.test_zero_rate) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.001s
+
+OK
+{
+  "productName": "無線耳機（模擬資料）",
+  "platforms": [
+    {
+      "name": "Shopee",
+      "currency": "TWD",
+      "price": 800.0,
+      "exchange_rate": 1.0,
+      "price_twd": 800.0,
+      "shipping": 60.0,
+      "fee": 0.0,
+      "discount": 50.0,
+      "subtotal": 860.0,
+      "total": 810.0
+    },
+    {
+      "name": "Taobao",
+      "currency": "CNY",
+      "price": 150.0,
+      "exchange_rate": 4.5,
+      "price_twd": 675.0,
+      "shipping": 100.0,
+      "fee": 20.0,
+      "discount": 30.0,
+      "subtotal": 795.0,
+      "total": 765.0
+    },
+    {
+      "name": "momo",
+      "currency": "TWD",
+      "price": 850.0,
+      "exchange_rate": 1.0,
+      "price_twd": 850.0,
+      "shipping": 0.0,
+      "fee": 0.0,
+      "discount": 0.0,
+      "subtotal": 850.0,
+      "total": 850.0
+    }
+  ]
+}
