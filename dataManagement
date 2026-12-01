@@ -1,47 +1,31 @@
+
 """
-data_manager.py
-跨境網購總成本比較與購買決策助手：CSV 資料管理模組
+data_management.py
+
+跨境網購總成本比較與購買決策助手
+CSV 資料管理模組
 
 功能：
-1. 將一次比價結果（可包含多個平台）新增到 CSV。
-2. 讀取所有歷史比價紀錄。
-3. 依商品名稱搜尋歷史紀錄。
-4. 取得最近 N 筆紀錄。
-5. 確保資料夾與 CSV 檔案不存在時可以自動建立。
-
-使用方式：
-    from modules.data_manager import save_comparison, load_history
-
-    platforms = [
-        {
-            "product_name": "兔草",
-            "platform": "Shopee",
-            "currency": "TWD",
-            "product_price": 300,
-            "exchange_rate": 1,
-            "shipping_fee": 45,
-            "other_fee": 0,
-            "discount": 20,
-            "total_cost": 325,
-        }
-    ]
-
-    save_comparison(platforms)
-    history = load_history()
+1. 儲存 Calculator 計算後的比價結果
+2. 讀取所有歷史比價紀錄
+3. 搜尋指定商品的歷史紀錄
+4. 取得最近 N 次比價紀錄
+5. 將 CSV 資料轉換成 Analysis 模組需要的格式
 """
 
 import csv
+import os
+import uuid
 from datetime import datetime
-from pathlib import Path
-from typing import Dict, List, Optional, Union
 
 
-# 專案根目錄：此檔案位於 modules/ 時，parent.parent 即專案根目錄
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = PROJECT_ROOT / "data"
-CSV_FILE = DATA_DIR / "purchase_history.csv"
+# ==============================
+# 1. 基本設定
+# ==============================
 
-# 所有紀錄統一使用以下欄位，避免不同組員寫入不同格式
+DATA_DIR = "data"
+CSV_FILE = os.path.join(DATA_DIR, "comparison_history.csv")
+
 FIELDNAMES = [
     "record_id",
     "created_at",
@@ -53,216 +37,360 @@ FIELDNAMES = [
     "shipping_fee",
     "other_fee",
     "discount",
-    "total_cost",
+    "total_cost"
 ]
 
-# 欄位預設值：讓非必要欄位沒有輸入時也能正常存檔
-DEFAULT_VALUES = {
-    "record_id": "",
-    "created_at": "",
-    "product_name": "",
-    "platform": "",
-    "currency": "TWD",
-    "product_price": 0,
-    "exchange_rate": 1,
-    "shipping_fee": 0,
-    "other_fee": 0,
-    "discount": 0,
-    "total_cost": 0,
-}
 
+# ==============================
+# 2. 建立資料檔案
+# ==============================
 
-def _ensure_data_file(file_path: Union[str, Path] = CSV_FILE) -> Path:
-    """確保資料夾與 CSV 檔案存在；若不存在則建立含標題列的 CSV。"""
-    path = Path(file_path)
-    path.parent.mkdir(parents=True, exist_ok=True)
+def _ensure_data_file(file_path=CSV_FILE):
+    """
+    確保資料夾與 CSV 檔案存在。
+    若不存在則建立新檔案。
+    """
 
-    if not path.exists() or path.stat().st_size == 0:
-        with path.open("w", newline="", encoding="utf-8-sig") as file:
-            writer = csv.DictWriter(file, fieldnames=FIELDNAMES)
+    folder = os.path.dirname(file_path)
+
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+
+    if not os.path.exists(file_path):
+        with open(file_path, "w", newline="", encoding="utf-8-sig") as file:
+            writer = csv.DictWriter(
+                file,
+                fieldnames=FIELDNAMES
+            )
             writer.writeheader()
 
-    return path
-
-def _prepare_record(
-    record: Dict,
-    record_id: str,
-    created_at: str,
-) -> Dict:
-    """整理並驗證單筆平台資料，轉換成統一的 CSV 格式。"""
-
-    if not isinstance(record, dict):
-        raise TypeError("每筆紀錄都必須是 dictionary。")
-
-    prepared = DEFAULT_VALUES.copy()
-    prepared.update(record)
-    prepared["record_id"] = record_id
-    prepared["created_at"] = created_at
-
-    # 文字欄位轉成字串，避免 CSV 寫入時出現不一致型別
-    for key in ("product_name", "platform", "currency"):
-        prepared[key] = str(prepared[key]).strip()
-
-    # 數值欄位必須能轉成數字
-    numeric_fields = [
-        "product_price",
-        "exchange_rate",
-        "shipping_fee",
-        "other_fee",
-        "discount",
-        "total_cost",
-    ]
-
-    for key in numeric_fields:
-        try:
-            prepared[key] = float(prepared[key])
-        except (TypeError, ValueError):
-            raise ValueError(f"欄位 {key} 必須是有效數字。")
-
-    if not prepared["product_name"]:
-        raise ValueError("商品名稱不可空白。")
-
-    if not prepared["platform"]:
-        raise ValueError("平台名稱不可空白。")
-
-    if prepared["product_price"] < 0:
-        raise ValueError("商品價格不可為負數。")
-
-    if prepared["exchange_rate"] <= 0:
-        raise ValueError("匯率必須大於 0。")
-
-    if prepared["shipping_fee"] < 0 or prepared["other_fee"] < 0:
-        raise ValueError("運費與其他費用不可為負數。")
-
-    if prepared["discount"] < 0:
-        raise ValueError("折扣不可為負數。")
-
-    if prepared["total_cost"] < 0:
-        raise ValueError("總成本不可為負數。")
-
-    return prepared
+    return file_path
 
 
-def save_comparison(
-    records: List[Dict],
-    file_path: Union[str, Path] = CSV_FILE,
-) -> str:
+# ==============================
+# 3. 資料格式整理
+# ==============================
+
+def _get_value(data, *keys, default=""):
     """
-    儲存一次比價的所有平台紀錄。
-
-    Args:
-        records: 多筆平台資料組成的 list，每筆資料為 dictionary。
-        file_path: CSV 檔案路徑，可省略並使用預設路徑。
-
-    Returns:
-        本次比價共用的 record_id。
-
-    Raises:
-        ValueError: records 為空或欄位資料不合法。
-        TypeError: records 不是 list。
+    依序尋找可能的欄位名稱。
+    方便銜接不同模組使用的命名方式。
     """
-    if not isinstance(records, list):
-        raise TypeError("records 必須是 list。")
 
-    if len(records) == 0:
-        raise ValueError("沒有資料可以儲存。")
+    for key in keys:
+        if key in data and data[key] is not None:
+            return data[key]
 
-    now = datetime.now()
-    record_id = now.strftime("%Y%m%d%H%M%S%f")
-    created_at = now.strftime("%Y-%m-%d %H:%M:%S")
+    return default
 
-    prepared_records = [
-        _prepare_record(record, record_id, created_at)
-        for record in records
-    ]
-    path = _ensure_data_file(file_path)
 
-    with path.open("a", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=FIELDNAMES)
-        writer.writerows(prepared_records)
+def _prepare_record(platform_data, product_name,
+                    record_id, created_at):
+    """
+    將單一平台的計算結果整理成 CSV 格式。
+    """
+
+    return {
+        "record_id": record_id,
+        "created_at": created_at,
+
+        "product_name": product_name,
+
+        "platform": _get_value(
+            platform_data, "name", "platform"
+        ),
+
+        "currency": _get_value(
+            platform_data, "currency"
+        ),
+
+        "product_price": _get_value(
+            platform_data, "product_price", "price"
+        ),
+
+        "exchange_rate": _get_value(
+            platform_data, "exchange_rate"
+        ),
+
+        "shipping_fee": _get_value(
+            platform_data, "shipping_fee"
+        ),
+
+        "other_fee": _get_value(
+            platform_data, "other_fee"
+        ),
+
+        "discount": _get_value(
+            platform_data, "discount"
+        ),
+
+        "total_cost": _get_value(
+            platform_data, "total", "total_cost"
+        )
+    }
+
+
+# ==============================
+# 4. 儲存比價結果
+# ==============================
+
+def save_comparison(comparison, file_path=CSV_FILE):
+    """
+    儲存一次完整的商品比價結果。
+
+    comparison 格式需符合 Calculator 輸出：
+
+    {
+        "productName": "耳機",
+        "platforms": [
+            {"name": "Shopee", "total": 1200},
+            {"name": "Taobao", "total": 950}
+        ]
+    }
+
+    回傳此次比價的 record_id。
+    """
+
+    if not isinstance(comparison, dict):
+        raise TypeError("comparison 必須是 dictionary")
+
+    product_name = comparison.get("productName")
+
+    platforms = comparison.get("platforms")
+
+    if not isinstance(product_name, str) or not product_name.strip():
+        raise ValueError("商品名稱不可為空")
+
+    if not isinstance(platforms, list) or not platforms:
+        raise ValueError("platforms 必須是非空 list")
+
+    record_id = str(uuid.uuid4())
+    created_at = datetime.now().isoformat(timespec="seconds")
+
+    records = []
+
+    for platform in platforms:
+
+        if not isinstance(platform, dict):
+            raise ValueError("每個平台資料都必須是 dictionary")
+
+        record = _prepare_record(
+            platform,
+            product_name.strip(),
+            record_id,
+            created_at
+        )
+
+        if not record["platform"]:
+            raise ValueError("平台名稱不可為空")
+
+        if record["total_cost"] == "":
+            raise ValueError("平台總成本不可為空")
+
+        records.append(record)
+
+    _ensure_data_file(file_path)
+
+    with open(file_path, "a", newline="", encoding="utf-8-sig") as file:
+        writer = csv.DictWriter(
+            file,
+            fieldnames=FIELDNAMES
+        )
+
+        writer.writerows(records)
 
     return record_id
 
 
-def load_history(
-    file_path: Union[str, Path] = CSV_FILE,
-) -> List[Dict]:
-    """
-    讀取全部歷史紀錄。
+# ==============================
+# 5. 讀取所有歷史紀錄
+# ==============================
 
-    Returns:
-        list of dictionaries；若尚無紀錄，回傳空 list。
+def load_history(file_path=CSV_FILE):
     """
-    path = Path(file_path)
+    讀取 CSV 中所有歷史紀錄。
 
-    if not path.exists() or path.stat().st_size == 0:
+    回傳：
+    list[dict]
+    """
+
+    if not os.path.exists(file_path):
         return []
 
-    with path.open("r", newline="", encoding="utf-8-sig") as file:
+    with open(file_path, "r", newline="", encoding="utf-8-sig") as file:
         reader = csv.DictReader(file)
+
         return list(reader)
 
 
-def search_history(
-    keyword: str,
-    file_path: Union[str, Path] = CSV_FILE,
-) -> List[Dict]:
-    """依商品名稱或平台名稱搜尋歷史紀錄（不區分大小寫）。"""
-    keyword = str(keyword).strip().lower()
+# ==============================
+# 6. 搜尋商品歷史紀錄
+# ==============================
+
+def search_history(keyword, file_path=CSV_FILE):
+    """
+    依商品名稱搜尋歷史紀錄。
+    不區分英文大小寫。
+    """
+
+    if not isinstance(keyword, str):
+        raise TypeError("keyword 必須是字串")
+
+    keyword = keyword.strip().lower()
 
     if not keyword:
-        return load_history(file_path)
+        return []
 
-    history = load_history(file_path)
+    records = load_history(file_path)
 
     return [
-        row for row in history
-        if keyword in row.get("product_name", "").lower()
-        or keyword in row.get("platform", "").lower()
+        record for record in records
+        if keyword in record["product_name"].lower()
     ]
 
 
-def get_recent_history(
-    limit: int = 10,
-    file_path: Union[str, Path] = CSV_FILE,
-) -> List[Dict]:
-    """取得最近 limit 筆紀錄，最新的排在前面。"""
-    if not isinstance(limit, int) or limit < 0:
-        raise ValueError("limit 必須是大於或等於 0 的整數。")
+# ==============================
+# 7. 取得最近 N 次比價紀錄
+# ==============================
 
-    history = load_history(file_path)
-    return list(reversed(history[-limit:])) if limit else []
+def get_recent_history(limit=5, file_path=CSV_FILE):
+    """
+    取得最近 N 次比價紀錄。
 
+    注意：
+    一次比價可能包含多個平台，
+    因此會以 record_id 為單位計算。
+    """
+
+    if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
+        raise ValueError("limit 必須是大於 0 的整數")
+
+    records = load_history(file_path)
+
+    grouped = convert_history(records)
+
+    grouped.sort(
+        key=lambda item: item["updatedAt"],
+        reverse=True
+    )
+
+    return grouped[:limit]
+
+
+# ==============================
+# 8. 轉換歷史紀錄格式
+# ==============================
+
+def convert_history(records):
+    """
+    將 CSV 的平面資料轉換成 Analysis 模組需要的格式。
+
+    CSV：
+    一個平台一列。
+
+    Analysis：
+    一次比價一個 dictionary，
+    內含多個平台的比較結果。
+    """
+
+    grouped = {}
+
+    for record in records:
+
+        record_id = record.get("record_id")
+
+        if not record_id:
+            continue
+
+        if record_id not in grouped:
+
+            grouped[record_id] = {
+                "productName": record.get("product_name", ""),
+                "updatedAt": record.get("created_at", ""),
+                "platforms": []
+            }
+
+        try:
+            total = float(record["total_cost"])
+        except (ValueError, TypeError, KeyError):
+            continue
+
+        grouped[record_id]["platforms"].append({
+            "name": record.get("platform", ""),
+            "total": total
+        })
+
+    return list(grouped.values())
+
+
+# ==============================
+# 9. 取得 Analysis 可直接使用的歷史資料
+# ==============================
+
+def load_analysis_history(file_path=CSV_FILE):
+    """
+    直接讀取並轉換歷史資料，
+    可直接傳入 Analysis 的 analyze_all()。
+    """
+
+    records = load_history(file_path)
+
+    return convert_history(records)
+
+
+# ==============================
+# 10. 測試程式
+# ==============================
 
 if __name__ == "__main__":
-    # 直接執行此檔案時，使用範例資料測試儲存與讀取
-    sample_records = [
-        {
-            "product_name": "兔草",
-            "platform": "Shopee",
-            "currency": "TWD",
-            "product_price": 300,
-            "exchange_rate": 1,
-            "shipping_fee": 45,
-            "other_fee": 0,
-            "discount": 20,
-            "total_cost": 325,
-        },
-        {
-            "product_name": "兔草",
-            "platform": "Taobao",
-            "currency": "CNY",
-            "product_price": 50,
-            "exchange_rate": 4.5,
-            "shipping_fee": 60,
-            "other_fee": 10,
-            "discount": 15,
-            "total_cost": 280,
-        },
-    ]
 
-    saved_id = save_comparison(sample_records)
-    print("儲存成功！比價編號：", saved_id)
-    print("目前歷史紀錄：")
-    for item in load_history():
-        print(item)
+    # 假設這是 Calculator 的輸出結果
+    example_comparison = {
+        "productName": "Wireless Headphones",
+        "platforms": [
+            {
+                "name": "Shopee",
+                "currency": "TWD",
+                "product_price": 1100,
+                "exchange_rate": 1,
+                "shipping_fee": 60,
+                "other_fee": 0,
+                "discount": 0,
+                "total": 1160
+            },
+            {
+                "name": "Taobao",
+                "currency": "CNY",
+                "product_price": 200,
+                "exchange_rate": 4.5,
+                "shipping_fee": 20,
+                "other_fee": 10,
+                "discount": 5,
+                "total": 1012.5
+            }
+        ]
+    }
+
+    # 儲存比價結果
+    record_id = save_comparison(example_comparison)
+
+    print("儲存成功！")
+    print("Record ID:", record_id)
+
+    # 讀取歷史資料
+    history = load_analysis_history()
+
+    print("\n歷史比價紀錄：")
+    print(history)
+
+    # 搜尋商品
+    results = search_history("Headphones")
+
+    print("\n搜尋結果：")
+    print(results)
+
+    # 最近三次比價
+    recent = get_recent_history(3)
+
+    print("\n最近三次比價：")
+    print(recent)
