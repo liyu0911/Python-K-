@@ -84,6 +84,18 @@ def _ensure_data_file(file_path: Union[str, Path] = CSV_FILE) -> Path:
 
     return path
 
+def _prepare_record(
+    record: Dict,
+    record_id: str,
+    created_at: str,
+) -> Dict:
+    """整理並驗證單筆平台資料，轉換成統一的 CSV 格式。"""
+
+    if not isinstance(record, dict):
+        raise TypeError("每筆紀錄都必須是 dictionary。")
+
+    prepared = DEFAULT_VALUES.copy()
+    prepared.update(record)
     prepared["record_id"] = record_id
     prepared["created_at"] = created_at
 
@@ -162,7 +174,8 @@ def save_comparison(
     prepared_records = [
         _prepare_record(record, record_id, created_at)
         for record in records
-    ]path = _ensure_data_file(file_path)
+    ]
+    path = _ensure_data_file(file_path)
 
     with path.open("a", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=FIELDNAMES)
