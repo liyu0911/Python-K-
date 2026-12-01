@@ -5,6 +5,10 @@ main.py
 
 Terminal 主程式
 """
+import validation
+import calculator
+import analysis
+import data_management
 
 from pprint import pprint
 
