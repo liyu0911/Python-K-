@@ -11,8 +11,6 @@ import analysis
 import data_management
 import unicodedata
 
-from pprint import pprint
-
 from validation import (
     validate_product_data,
     validate_target_price
@@ -308,18 +306,7 @@ def add_comparison():
 
     # Step 2：Calculator
     calculated = calculate_product(validated_data)
-
-    print("\n========== 各平台總成本 ==========")
-
-    for platform in calculated["platforms"]:
-        print(f"\n平台：{platform['name']}")
-        print(f"商品價格：{platform['price']:.2f} {platform['currency']}")
-        print(f"換算匯率：{platform['exchange_rate']}")
-        print(f"商品台幣價格：NT${platform['price_twd']:.2f}")
-        print(f"運費：NT${platform['shipping']:.2f}")
-        print(f"手續費：NT${platform['fee']:.2f}")
-        print(f"折扣：NT${platform['discount']:.2f}")
-        print(f"總成本：NT${platform['total']:.2f}")
+    display_comparison(calculated)
 
     # Step 3：Analysis
     history = load_analysis_history()
@@ -331,7 +318,7 @@ def add_comparison():
     )
 
     print("\n========== 比價分析結果 ==========")
-    pprint(analysis_result, sort_dicts=False, width=80)
+   display_analysis(analysis_result)
 
     # Step 4：Data Management
     save_comparison(calculated)
@@ -350,7 +337,7 @@ def show_all_history():
         print("目前沒有歷史紀錄。")
         return
 
-    pprint(records, sort_dicts=False, width=80)
+    display_history(records)
 
 
 def search_product_history():
@@ -370,7 +357,7 @@ def search_product_history():
         print("找不到符合的紀錄。")
         return
 
-    pprint(results, sort_dicts=False, width=80)
+    display_history(results)
 
 
 def show_recent_history():
@@ -384,7 +371,7 @@ def show_recent_history():
         print("目前沒有歷史紀錄。")
         return
 
-    pprint(results, sort_dicts=False, width=80)
+    display_history(results)
 
 
 def main():
