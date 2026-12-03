@@ -318,7 +318,7 @@ def add_comparison():
     )
 
     print("\n========== 比價分析結果 ==========")
-   display_analysis(analysis_result)
+    display_analysis(analysis_result)
 
     # Step 4：Data Management
     save_comparison(calculated)
