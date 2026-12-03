@@ -165,33 +165,106 @@ def display_comparison(calculated):
     print("=" * 65)
 
 
-def display_analysis(result, level=0):
-    """將 Analysis 回傳的 Dictionary 整理成容易閱讀的內容。"""
 
-    if not isinstance(result, (dict, list)):
-        print(" " * level + str(result))
-        return
+def display_analysis(result):
+    """以中文呈現比價分析結果。"""
 
-    if isinstance(result, dict):
-        for key, value in result.items():
+    labels = {
+        "productname": "商品名稱",
+        "platform count": "比較平台數量",
+        "ranking": "平台價格排名",
+        "name": "平台名稱",
+        "currency": "商品幣別",
+        "price": "商品價格",
+        "exchange rate": "匯率",
+        "price twd": "換算台幣價格",
+        "shipping": "運費",
+        "fee": "手續費",
+        "discount": "折扣",
+        "subtotal": "折扣前金額",
+        "total": "最終總成本",
+        "rank": "排名",
+        "diff from lowest": "比最低價格多",
+        "pct over lowest": "比最低價格高出",
+        "lowest": "最低價格平台",
+        "highest": "最高價格平台",
+        "tied lowest": "並列最低價格平台",
+        "price gap": "最高與最低價差",
+        "price gap pct": "最高與最低價差比例",
+        "average": "平均總成本",
+        "history": "歷史紀錄分析",
+        "has history": "是否有歷史紀錄",
+        "vs history": "與歷史價格比較",
+        "status": "比較狀態",
+    }
 
-            label = str(key).replace("_", " ").capitalize()
+    def translate(key):
+        """將英文欄位名稱轉換成中文。"""
+        normalized = str(key).replace("_", " ").lower()
+        return labels.get(normalized, str(key))
 
-            if isinstance(value, (dict, list)):
-                print("\n" + " " * level + f"【{label}】")
-                display_analysis(value, level + 2)
+    def format_value(key, value):
+        """依照欄位內容調整數值顯示。"""
 
-            else:
-                print(" " * level + f"{label}：{value}")
+        normalized = str(key).replace("_", " ").lower()
 
-    elif isinstance(result, list):
-        for index, item in enumerate(result, 1):
-            print(" " * level + f"第 {index} 筆：")
+        if isinstance(value, bool):
+            return "有" if value else "無"
 
-            if isinstance(item, (dict, list)):
-                display_analysis(item, level + 2)
-            else:
-                print(" " * (level + 2) + str(item))
+        if normalized in (
+            "price", "price twd", "shipping", "fee",
+            "discount", "subtotal", "total",
+            "diff from lowest", "price gap", "average"
+        ):
+            try:
+                return f"NT${float(value):,.2f}" if normalized != "price" else f"{float(value):,.2f}"
+            except (ValueError, TypeError):
+                pass
+
+        if normalized in ("pct over lowest", "price gap pct"):
+            return f"{value}%"
+
+        if normalized == "status":
+            status_labels = {
+                "no_history": "尚無歷史紀錄",
+                "has_history": "已有歷史紀錄",
+            }
+            return status_labels.get(str(value), str(value))
+
+        return str(value)
+
+    def print_details(data, indent=2):
+        """遞迴呈現平台詳細資料。"""
+
+        if isinstance(data, dict):
+            for key, value in data.items():
+                label = translate(key)
+
+                if isinstance(value, (dict, list)):
+                    print(" " * indent + f"【{label}】")
+                    print_details(value, indent + 2)
+                else:
+                    print(
+                        " " * indent
+                        + f"{label}：{format_value(key, value)}"
+                    )
+
+        elif isinstance(data, list):
+            for index, item in enumerate(data, 1):
+                if isinstance(item, dict):
+                    print(" " * indent + f"第 {index} 名")
+                    print_details(item, indent + 2)
+                else:
+                    print(" " * indent + str(item))
+
+    print("\n" + "=" * 55)
+    print("                  比價分析報告")
+    print("=" * 55)
+
+    print_details(result)
+
+    print("=" * 55)
+
 
 
 def display_history(records):
