@@ -9,6 +9,7 @@ import validation
 import calculator
 import analysis
 import data_management
+import unicodedata
 
 from pprint import pprint
 
@@ -29,6 +30,209 @@ from data_management import (
     get_recent_history
 )
 
+def display_width(text):
+    """計算中文字與英文字在 Terminal 的顯示寬度。"""
+    return sum(
+        2 if unicodedata.east_asian_width(char) in "FWA" else 1
+        for char in str(text)
+    )
+
+
+def pad_text(text, width):
+    """依照實際顯示寬度補足空格。"""
+    text = str(text)
+    return text + " " * max(0, width - display_width(text))
+
+
+def print_table(headers, rows):
+    """印出整齊的 Terminal 表格。"""
+
+    if not rows:
+        print("目前沒有資料。")
+        return
+
+    widths = []
+
+    for i, header in enumerate(headers):
+        width = display_width(header)
+
+        for row in rows:
+            width = max(width, display_width(row[i]))
+
+        widths.append(width)
+
+    line = "+-" + "-+-".join("-" * w for w in widths) + "-+"
+
+    print(line)
+
+    print(
+        "| " + " | ".join(
+            pad_text(headers[i], widths[i])
+            for i in range(len(headers))
+        ) + " |"
+    )
+
+    print(line)
+
+    for row in rows:
+        print(
+            "| " + " | ".join(
+                pad_text(row[i], widths[i])
+                for i in range(len(headers))
+            ) + " |"
+        )
+
+    print(line)
+
+
+def display_comparison(calculated):
+    """呈現各平台商品成本比較表。"""
+
+    platforms = calculated.get("platforms", [])
+
+    if not platforms:
+        print("沒有可顯示的平台資料。")
+        return
+
+    product_name = calculated.get(
+        "productName",
+        calculated.get("product_name", "未命名商品")
+    )
+
+    print("\n" + "=" * 65)
+    print("                  商品成本比較結果")
+    print("=" * 65)
+    print(f"商品名稱：{product_name}\n")
+
+    headers = [
+        "比較項目",
+        *[p["name"] for p in platforms]
+    ]
+
+    fields = [
+        ("商品價格", "price"),
+        ("幣別", "currency"),
+        ("匯率", "exchange_rate"),
+        ("商品台幣價格", "price_twd"),
+        ("運費", "shipping"),
+        ("手續費", "fee"),
+        ("折扣", "discount"),
+        ("最終總成本", "total")
+    ]
+
+    rows = []
+
+    for label, key in fields:
+        values = []
+
+        for p in platforms:
+            value = p.get(key, 0)
+
+            if key in ("price", "price_twd", "shipping",
+                       "fee", "discount", "total"):
+                value = f"{float(value):,.2f}"
+
+                if key in ("price_twd", "shipping",
+                           "fee", "discount", "total"):
+                    value = "NT$" + value
+
+            values.append(str(value))
+
+        rows.append([label] + values)
+
+    print_table(headers, rows)
+
+    # 找出最低成本平台
+    cheapest = min(platforms, key=lambda p: float(p["total"]))
+
+    print("\n【比價結論】")
+    print(f"最低成本平台：{cheapest['name']}")
+    print(f"最低總成本：NT${float(cheapest['total']):,.2f}")
+
+    if len(platforms) > 1:
+        highest = max(
+            platforms,
+            key=lambda p: float(p["total"])
+        )
+
+        difference = float(highest["total"]) - float(cheapest["total"])
+
+        print(f"最高成本平台：{highest['name']}")
+        print(f"最高與最低價差：NT${difference:,.2f}")
+
+        if float(highest["total"]) > 0:
+            percentage = difference / float(highest["total"]) * 100
+            print(f"價格差異：{percentage:.1f}%")
+
+    print("=" * 65)
+
+
+def display_analysis(result, level=0):
+    """將 Analysis 回傳的 Dictionary 整理成容易閱讀的內容。"""
+
+    if not isinstance(result, (dict, list)):
+        print(" " * level + str(result))
+        return
+
+    if isinstance(result, dict):
+        for key, value in result.items():
+
+            label = str(key).replace("_", " ").capitalize()
+
+            if isinstance(value, (dict, list)):
+                print("\n" + " " * level + f"【{label}】")
+                display_analysis(value, level + 2)
+
+            else:
+                print(" " * level + f"{label}：{value}")
+
+    elif isinstance(result, list):
+        for index, item in enumerate(result, 1):
+            print(" " * level + f"第 {index} 筆：")
+
+            if isinstance(item, (dict, list)):
+                display_analysis(item, level + 2)
+            else:
+                print(" " * (level + 2) + str(item))
+
+
+def display_history(records):
+    """將歷史比價紀錄轉換成表格。"""
+
+    if not records:
+        print("目前沒有歷史紀錄。")
+        return
+
+    headers = [
+        "日期",
+        "商品名稱",
+        "平台",
+        "幣別",
+        "商品價格",
+        "匯率",
+        "運費",
+        "其他費用",
+        "折扣",
+        "總成本"
+    ]
+
+    rows = []
+
+    for record in records:
+        rows.append([
+            str(record.get("created_at", ""))[:10],
+            str(record.get("product_name", "")),
+            str(record.get("platform", "")),
+            str(record.get("currency", "")),
+            str(record.get("product_price", "0")),
+            str(record.get("exchange_rate", "1")),
+            str(record.get("shipping_fee") or "0"),
+            str(record.get("other_fee") or "0"),
+            str(record.get("discount") or "0"),
+            "NT$" + f"{float(record.get('total_cost', 0)):,.2f}"
+        ])
+
+    print_table(headers, rows)
 
 def get_platform_input():
     """取得使用者輸入的平台資料。"""
