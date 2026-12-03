@@ -12,16 +12,16 @@ import data_management
 
 from pprint import pprint
 
-from modules.validation import (
+from validation import (
     validate_product_data,
     validate_target_price
 )
 
-from modules.calculator import calculate_product
+from calculator import calculate_product
 
-from modules.analysis import analyze_all
+from analysis import analyze_all
 
-from modules.data_management import (
+from data_management import (
     save_comparison,
     load_history,
     load_analysis_history,
