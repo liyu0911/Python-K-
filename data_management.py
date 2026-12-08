@@ -113,11 +113,11 @@ def _prepare_record(platform_data, product_name,
         ),
 
         "shipping_fee": _get_value(
-            platform_data, "shipping_fee"
+            platform_data, "shipping_fee", "shipping"
         ),
 
         "other_fee": _get_value(
-            platform_data, "other_fee"
+            platform_data, "other_fee", "fee"
         ),
 
         "discount": _get_value(
